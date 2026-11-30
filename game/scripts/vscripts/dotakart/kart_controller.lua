@@ -1136,6 +1136,18 @@ function DotaKartController:SetHeroFacing(hero, yaw)
     end
 end
 
+-- FIX144: since Dota 7.42 a unit standing still turns back to its own desired facing, so the
+-- angle set once at the starting grid was lost during the countdown. Also set the unit's
+-- desired facing (forward vector + FaceTowards) whenever the kart is placed or held still.
+function DotaKartController:ForceHeroFacing(hero, yaw)
+    if not DKValidUnit(hero) or yaw == nil then return end
+    local rad = math.rad(DKNormalizeYaw(yaw + self:GetCustomKartVisualYawOffset(hero)))
+    local fwd = Vector(math.cos(rad), math.sin(rad), 0)
+    if hero.SetForwardVector ~= nil then pcall(function() hero:SetForwardVector(fwd) end) end
+    if hero.FaceTowards ~= nil then pcall(function() hero:FaceTowards(hero:GetAbsOrigin() + fwd * 256) end) end
+    self:SetHeroFacing(hero, yaw)
+end
+
 function DotaKartController:RefreshTrackSkipPoints(force)
     local now = DKNow()
     if self._trackSkipPoints ~= nil and force ~= true and now < (self._nextTrackSkipRefresh or 0) then
@@ -1314,6 +1326,7 @@ end
 
 function DotaKartController:IsPositionOnPathTile(pos)
     if RomeTrack ~= nil then return RomeTrack:IsOnRoad(pos) end
+    if DustTrack ~= nil and DustTrack.IsOnRoad ~= nil then return DustTrack:IsOnRoad(pos) end
     if pos == nil or GridNav == nil or GridNav.IsTraversable == nil then return true end
     local ok, traversable = pcall(function() return GridNav:IsTraversable(pos) end)
     if not ok then return true end
@@ -1322,6 +1335,7 @@ end
 
 function DotaKartController:IsPositionOnOfficialPath(pos)
     if RomeTrack ~= nil then return RomeTrack:IsOnRoad(pos) end
+    if DustTrack ~= nil and DustTrack.IsOnRoad ~= nil then return DustTrack:IsOnRoad(pos) end
     -- FIX97/FIX98: não há API Lua confiável para ler o material/tile set visual (radiant_basic)
     -- nem a layer Block Wards diretamente. Para gameplay usamos dk_track_*/dk_track_skip
     -- e o pathing exposto pelo GridNav.
@@ -1366,6 +1380,12 @@ function DotaKartController:GetOffroadInfo(playerID, hero, pos, now)
     if RomeTrack ~= nil then
         info.active = not RomeTrack:IsOnRoad(pos)
         info.reason = info.active and "rome_off_road_mesh" or "rome_road_mesh"
+        return info
+    end
+    -- FIX144: Dust uses its generated road meshes for off-road, like Rome.
+    if DustTrack ~= nil and DustTrack.IsOnRoad ~= nil then
+        info.active = not DustTrack:IsOnRoad(pos)
+        info.reason = info.active and "dust_off_road_mesh" or "dust_road_mesh"
         return info
     end
 
@@ -2057,7 +2077,7 @@ function DotaKartController:TeleportAllToTrackStart()
                 st.speed = 0
                 st.yaw = yaw or st.yaw or 0
                 DotaKartHandling:Reset(st, st.yaw)
-                self:SetHeroFacing(hero, st.yaw)
+                self:ForceHeroFacing(hero, st.yaw)
 
                 if self.config.debug then
                     print("[DotaKartController] Player " .. tostring(playerID) .. " largada=" .. tostring(sourceName) .. " yaw=" .. tostring(math.floor(st.yaw or 0)))
@@ -2082,6 +2102,7 @@ function DotaKartController:HardStopAll()
         if DKValidUnit(hero) and hero.Stop ~= nil then
             hero:Stop()
         end
+        if DKValidUnit(hero) and st.yaw ~= nil then self:ForceHeroFacing(hero, st.yaw) end
     end
 end
 
@@ -2235,6 +2256,10 @@ function DotaKartController:UpdateKart(playerID, hero, st, dt, now)
     -- FIX19: itens podem forçar max speed maior que o boost padrão.
     if (st.item_max_speed_until or 0) > now and (st.item_max_speed or 0) > maxSpeed then
         maxSpeed = st.item_max_speed
+    end
+    -- FIX144: Unstable Concoction gives only its own small bonus while it is brewing.
+    if (st.concoction_until or 0) > now and (st.concoction_max_speed or 0) > maxSpeed then
+        maxSpeed = st.concoction_max_speed
     end
     -- FIX91: bônus de velocidade do Shadow Path da Spectral Dagger.
     if (st.spectral_path_buff_until or 0) > now then

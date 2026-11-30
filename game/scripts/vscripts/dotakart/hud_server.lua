@@ -557,7 +557,33 @@ function DotaKartHUD:HandleFinishGateCrossing(racer, now, pos, lastDistance, dis
             swept = self:IsInsideFinishGate(closest, self.finishGateRadius or 430)
         end
     end
-    if not inside and not swept then return false end
+    -- FIX144: the gate is a line across the road, not only a circle at its centre. On Mines the
+    -- gate sits off the road centre, so karts driving near either edge never entered the circle
+    -- and their lap was lost. Count a forward crossing of the gate line within the road width.
+    local lineCross = false
+    if not inside and not swept and previousPos ~= nil then
+        local gateProject = self:ProjectPositionOnTrack(gatePos)
+        for _, seg in ipairs(self.trackSegments or {}) do
+            if seg.index == gateProject.nearest_segment then
+                local fx, fy = seg.b.x - seg.a.x, seg.b.y - seg.a.y
+                local fl = math.sqrt(fx * fx + fy * fy)
+                if fl > 1 then
+                    fx, fy = fx / fl, fy / fl
+                    local s0 = (previousPos.x - gatePos.x) * fx + (previousPos.y - gatePos.y) * fy
+                    local s1 = (pos.x - gatePos.x) * fx + (pos.y - gatePos.y) * fy
+                    if s0 < 0 and s1 >= 0 then
+                        local t = s0 / (s0 - s1)
+                        local ix = previousPos.x + (pos.x - previousPos.x) * t
+                        local iy = previousPos.y + (pos.y - previousPos.y) * t
+                        local lateral = math.abs((ix - gatePos.x) * -fy + (iy - gatePos.y) * fx)
+                        lineCross = lateral <= (tonumber(self.finishGateHalfWidth) or 1100)
+                    end
+                end
+                break
+            end
+        end
+    end
+    if not inside and not swept and not lineCross then return false end
 
     -- Check physical direction as well as spline wrap, including boosted passes.
     if previousPos ~= nil and not self:IsForwardFinishWrap(lastDistance, distance, len) then

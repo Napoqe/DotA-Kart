@@ -67,4 +67,33 @@ end
 function M:GetSandSpeedFactor()
     return tonumber(data.sand_speed_factor) or 0.5
 end
+-- FIX144: off-road uses the real road meshes (dust_road_* and dust_skip_road), like Rome.
+local function triangle(x,y,ax,ay,bx,by,cx,cy)
+    local a=(x-ax)*(by-ay)-(y-ay)*(bx-ax)
+    local b=(x-bx)*(cy-by)-(y-by)*(cx-bx)
+    local c=(x-cx)*(ay-cy)-(y-cy)*(ax-cx)
+    return not ((a < -0.001 or b < -0.001 or c < -0.001) and (a > 0.001 or b > 0.001 or c > 0.001))
+end
+local roadGrid=nil
+local function buildRoadGrid()
+    roadGrid={}
+    for _,q in ipairs(data.road or {}) do
+        local minx,maxx=math.min(q[1],q[3],q[5],q[7]),math.max(q[1],q[3],q[5],q[7])
+        local miny,maxy=math.min(q[2],q[4],q[6],q[8]),math.max(q[2],q[4],q[6],q[8])
+        for x=math.floor(minx/1024),math.floor(maxx/1024) do
+            for y=math.floor(miny/1024),math.floor(maxy/1024) do
+                local key=x..":"..y;roadGrid[key]=roadGrid[key] or {};table.insert(roadGrid[key],q)
+            end
+        end
+    end
+end
+function M:IsOnRoad(pos)
+    if pos==nil or not self:IsEnabled() then return true end
+    if data.road==nil or #data.road==0 then return true end
+    if roadGrid==nil then buildRoadGrid() end
+    for _,q in ipairs(roadGrid[math.floor(pos.x/1024)..":"..math.floor(pos.y/1024)] or {}) do
+        if triangle(pos.x,pos.y,q[1],q[2],q[3],q[4],q[5],q[6]) or triangle(pos.x,pos.y,q[1],q[2],q[5],q[6],q[7],q[8]) then return true end
+    end
+    return false
+end
 return M

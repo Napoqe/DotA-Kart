@@ -3,7 +3,6 @@
 content/exports/radiant_billboards_pack_v2.zip filter=lfs diff=lfs merge=lfs -text
 content/exports/radiant_billboards_pack_v3.zip filter=lfs diff=lfs merge=lfs -text
 content/exports/radiant_billboards_pack_v4.zip filter=lfs diff=lfs merge=lfs -text
-content/maps/rome.vmap filter=lfs diff=lfs merge=lfs -text
 content/model_work/gameplay_20261023b/before/game/dota_addons/dota_kart/maps/rome.vpk filter=lfs diff=lfs merge=lfs -text
 content/model_work/kart_hero_20261013/assembled/brewmaster/brewmaster_kart.blend filter=lfs diff=lfs merge=lfs -text
 content/model_work/kart_hero_20261013/assembled/brewmaster/brewmaster_kart.blend1 filter=lfs diff=lfs merge=lfs -text
@@ -105,7 +104,6 @@ content/model_work/rome_20261021/source/Rome/Estátua_Equestre_de_Marco_Aurélio
 content/model_work/rome_gate_20261023/before/game/dota_addons/dota_kart/maps/rome.vpk filter=lfs diff=lfs merge=lfs -text
 content/models/finish_line_gate/Mines_Finish_Line_Gate.fbx filter=lfs diff=lfs merge=lfs -text
 content/models/wagon_wood/wagon_wood.fbx filter=lfs diff=lfs merge=lfs -text
-game/maps/rome.vpk filter=lfs diff=lfs merge=lfs -text
 content/materials/finish_line_gate/finish_line_gate_roughness.png filter=lfs diff=lfs merge=lfs -text
 content/materials/example/sand_path_example_color.tif filter=lfs diff=lfs merge=lfs -text
 content/materials/finish_line_gate/Mines_Finish_Line_Gate_texture_roughness.png filter=lfs diff=lfs merge=lfs -text
@@ -993,7 +991,6 @@ content/models/rome/plaza_1024.glb filter=lfs diff=lfs merge=lfs -text
 content/models/karts/tinker/tinker_kart.fbx filter=lfs diff=lfs merge=lfs -text
 content/models/rome/aqueduct.glb filter=lfs diff=lfs merge=lfs -text
 content/models/rome/centurion.glb filter=lfs diff=lfs merge=lfs -text
-content/models/rome/st_peters.fbx filter=lfs diff=lfs merge=lfs -text
 content/models/rome/track_main_02.glb filter=lfs diff=lfs merge=lfs -text
 content/models/rome/track_main_05.glb filter=lfs diff=lfs merge=lfs -text
 content/models/rome/track_main_14.glb filter=lfs diff=lfs merge=lfs -text
@@ -1117,7 +1114,6 @@ game/materials/rome/colosseum_image_0_png_9a42d63f.vtex_c filter=lfs diff=lfs me
 game/materials/rome/marcus_aurelius_image_0_png_d576676c.vtex_c filter=lfs diff=lfs merge=lfs -text
 game/materials/rome/spqr_banner_art_png_eadc4d8f.vtex_c filter=lfs diff=lfs merge=lfs -text
 game/materials/rome/st_peters_image_2_png_51fe8c32.vtex_c filter=lfs diff=lfs merge=lfs -text
-game/models/rome/st_peters.vmdl_c filter=lfs diff=lfs merge=lfs -text
 game/materials/rome/finish_portal_color_png_ad59e2e6.vtex_c filter=lfs diff=lfs merge=lfs -text
 game/materials/rome/triumphal_arch_image_0_png_2fd7ad6a.vtex_c filter=lfs diff=lfs merge=lfs -text
 game/materials/rome/triumphal_arch_image_2_png_282a6faf.vtex_c filter=lfs diff=lfs merge=lfs -text

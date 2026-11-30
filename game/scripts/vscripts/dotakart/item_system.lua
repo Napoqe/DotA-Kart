@@ -6702,8 +6702,8 @@ function DotaKartItemSystem:ApplyStolenUnstableConcoction(playerID, payload)
         end
         local pct = tonumber(def.move_speed_bonus_pct) or 10
         st.concoction_until = explodeTime
-        st.item_max_speed_until = math.max(st.item_max_speed_until or 0, explodeTime)
-        st.item_max_speed = math.max(st.item_max_speed or 0, maxBase * (1.0 + pct / 100.0))
+        -- FIX144: own small cap; extending item_max_speed revived an older, expired boost cap.
+        st.concoction_max_speed = maxBase * (1.0 + pct / 100.0)
     end
 
     self:SetHeldItemHUD(playerID, "item_dotakart_unstable_concoction_throw", 0)
@@ -11557,8 +11557,8 @@ function DotaKartItemSystem:StartUnstableConcoction(playerID, itemName, def)
         end
         local pct = tonumber(def.move_speed_bonus_pct) or 10
         st.concoction_until = now + (tonumber(def.explode_time) or 5.5)
-        st.item_max_speed_until = math.max(st.item_max_speed_until or 0, now + (tonumber(def.explode_time) or 5.5))
-        st.item_max_speed = math.max(st.item_max_speed or 0, maxBase * (1.0 + pct / 100.0))
+        -- FIX144: own small cap; extending item_max_speed revived an older, expired boost cap.
+        st.concoction_max_speed = maxBase * (1.0 + pct / 100.0)
     end
 
     self:EmitKartSound(hero, def.sound_fuse, hero:GetAbsOrigin())
